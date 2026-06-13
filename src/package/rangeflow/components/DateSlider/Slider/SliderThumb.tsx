@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { Panel } from 'react-resizable-panels'
 
 import { SLIDER_THUMB, SLIDER_THUMB_MIN_SIZE } from '../../../constants/slider'
-import { useRangeFlowStore } from '../../../hooks/use-rangeflow-store'
 import { useDaysInRange } from '../../../hooks/use-days-in-range'
+import { useRangeFlowStore } from '../../../hooks/use-rangeflow-store'
 import { interpolate } from '../../../utils/interpolate'
 import { SliderValue } from '../SliderValue'
 

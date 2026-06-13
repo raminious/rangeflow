@@ -32,7 +32,8 @@ export function Calendar({
           'text-(--rangeflow-text-subtle) transition-colors hover:bg-(--rangeflow-hover-bg) hover:text-(--rangeflow-text-muted)',
           'aria-disabled:pointer-events-none aria-disabled:opacity-40'
         ),
-        month_caption: 'flex h-7 items-center justify-center text-xs font-medium text-(--rangeflow-text-muted)',
+        month_caption:
+          'flex h-7 items-center justify-center text-xs font-medium text-(--rangeflow-text-muted)',
         caption_label: 'text-xs font-medium',
         dropdowns: 'flex items-center gap-1 text-xs font-medium text-(--rangeflow-text-muted)',
         dropdown_root: clsx(
