@@ -70,7 +70,6 @@ export function CalendarPopover({ children }: Props) {
 
   return (
     <Popover
-      modal
       onOpenChange={isOpen => {
         if (isOpen === false) {
           sync()
