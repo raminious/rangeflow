@@ -1,5 +1,3 @@
-
-
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -59,7 +57,7 @@ export default [
         typescript: {}
       },
       tailwindcss: {
-        cssConfigPath: path.join(__dirname, 'src/package/rangeflow/styles.css')
+        config: path.join(__dirname, 'src/package/rangeflow/styles.css')
       }
     },
     rules: {
@@ -168,4 +166,3 @@ export default [
     }
   }
 ]
-
