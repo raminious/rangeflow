@@ -17,10 +17,8 @@ export function createSliderValues(
 ) {
   const { start: rangeStart, end: rangeEnd } = normalizeDateRange(range)
 
-  const rawRangeDays = rangeEnd.diff(rangeStart, 'day')
-  const daysInRange = Number.isFinite(rawRangeDays)
-    ? Math.max(rawRangeDays + 1, 1)
-    : 1
+  // normalizeDateRange guarantees valid dates, so every diff below is finite.
+  const daysInRange = Math.max(rangeEnd.diff(rangeStart, 'day') + 1, 1)
 
   const fromDay = dayjs(selected.from)
   const toDay = dayjs(selected.to)
@@ -31,15 +29,8 @@ export function createSliderValues(
     safeTo = safeFrom
   }
 
-  const rawPastDays = safeFrom.diff(rangeStart, 'day')
-  const pastDays = Number.isFinite(rawPastDays)
-    ? Math.max(Math.min(rawPastDays, daysInRange - 1), 0)
-    : 0
-
-  const rawSelectedDays = safeTo.diff(safeFrom, 'day') + 1
-  const selectedDays = Number.isFinite(rawSelectedDays)
-    ? Math.max(Math.min(rawSelectedDays, daysInRange), 1)
-    : 1
+  const pastDays = Math.max(Math.min(safeFrom.diff(rangeStart, 'day'), daysInRange - 1), 0)
+  const selectedDays = Math.max(Math.min(safeTo.diff(safeFrom, 'day') + 1, daysInRange), 1)
 
   const rawSize = (selectedDays * 100) / daysInRange
   const rawLeft = (pastDays * 100) / daysInRange

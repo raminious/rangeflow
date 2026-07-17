@@ -1,4 +1,3 @@
-import dayjs from 'dayjs'
 import type { Layout } from 'react-resizable-panels'
 
 import {
@@ -23,16 +22,11 @@ export function deriveSelectionFromLayout(layout: Layout, range: DateRange) {
   const right = layout[SLIDER_RIGHT_SPACER]
 
   const { start, end } = normalizeDateRange(range)
-  const rawRangeDays = end.diff(start, 'day')
-  const daysInRange = Number.isFinite(rawRangeDays)
-    ? Math.max(rawRangeDays + 1, 1)
-    : 1
+  // normalizeDateRange guarantees valid dates, so the diff is always finite.
+  const daysInRange = Math.max(end.diff(start, 'day') + 1, 1)
 
   const safeSize = Number.isFinite(size) ? size : SLIDER_THUMB_MIN_SIZE
   const safeLeft = Number.isFinite(left) ? left : 0
-  const safeRight = Number.isFinite(right)
-    ? right
-    : Math.max(100 - safeLeft - safeSize, 0)
   const actualSize = fromVisual(safeSize)
   const actualLeft = safeLeft + (safeSize - actualSize)
 
