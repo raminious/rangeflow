@@ -1,6 +1,6 @@
 {
   "name": "rangeflow",
-  "version": "1.0.16",
+  "version": "2.0.0",
   "type": "module",
   "description": "A fancy date range picker built with React and Tailwind.",
   "license": "MIT",
