@@ -198,7 +198,7 @@ This works out of the box with Tailwind's dark mode and with most theming librar
 
 ### Tokens
 
-All tokens are optional. Set only the ones you want to override.
+All tokens are optional. Set only the ones you want to override. `--rangeflow-accent`, `--rangeflow-surface`, `--rangeflow-foreground` and `--rangeflow-on-accent` work on any parent. The derived tokens below them are computed on the picker, so set those on `.rangeflow-date-picker`.
 
 | Token                         | Default                                 | What it controls                                    |
 | ----------------------------- | --------------------------------------- | --------------------------------------------------- |
@@ -529,7 +529,7 @@ Measured with `yarn build:lib` (v2):
 | What is shipped inside RangeFlow's own `dist` | Minified | Gzip |
 | --------------------------------------------- | -------- | ---- |
 | `dist/index.js`                               | 33 KB    | 9 KB |
-| `dist/style.css`                              | 32 KB    | 5 KB |
+| `dist/style.css`                              | 28 KB    | 4 KB |
 
 The published package **does not bundle its dependencies**. They are listed as `external` in [vite.lib.config.ts](vite.lib.config.ts) and tree-shaken by your app's bundler.
 
@@ -538,8 +538,8 @@ The end cost of `import { RangeFlow } from 'rangeflow'`, measured by bundling Ra
 | Shipped to the browser (React externalized)  | Minified   | Gzip       |
 | --------------------------------------------- | ---------- | ---------- |
 | JS (RangeFlow + transitive deps)              | 138 KB     | 35 KB      |
-| CSS                                           | 32 KB      | 5 KB       |
-| **Total**                                     | **170 KB** | **~40 KB** |
+| CSS                                           | 28 KB      | 4 KB       |
+| **Total**                                     | **166 KB** | **~40 KB** |
 
 v2 replaced `@dnd-kit/*` and `react-resizable-panels` with native pointer and keyboard handling, and `@radix-ui/react-popover` with the native HTML `popover` attribute. Measured the same way, v1 shipped 380 KB of JS (104 KB gzip), so v2 ships about 64% less JavaScript.
 

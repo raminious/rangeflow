@@ -16,7 +16,6 @@ export interface RangeFlowState {
   range: DateRange
   ranges: RangeListItem[]
   selected_date: DateRange
-  default_range: DateRange
   disabled?: DateDisabled
   duration?: Bounds
   calendar?: boolean
@@ -30,7 +29,6 @@ export interface RangeFlowEvents {
 
 export interface RangeFlowActions {
   update: (updater: Updater) => void
-  reset: () => void
 }
 
 export type RangeFlowStore = StoreApi<RangeFlowState & RangeFlowActions>
@@ -38,8 +36,7 @@ export type RangeFlowStore = StoreApi<RangeFlowState & RangeFlowActions>
 export const createRangeFlowStore = (initialState: RangeFlowState): RangeFlowStore => {
   return createStore<RangeFlowState & RangeFlowActions>()(set => ({
     ...initialState,
-    update: updater => set(updater as Partial<RangeFlowState & RangeFlowActions>),
-    reset: () => set(structuredClone(initialState))
+    update: updater => set(updater as Partial<RangeFlowState & RangeFlowActions>)
   }))
 }
 

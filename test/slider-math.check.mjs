@@ -54,5 +54,21 @@ assert.equal(shiftSelection({ from: D(2026, 1, 29), to: D(2026, 1, 31) }, 'end',
 assert.equal(shiftSelection({ from: D(2026, 1, 5), to: D(2026, 1, 5) }, 'end', -1, range), null)
 assert.equal(shiftSelection(sel, 'end', 1, range, { min: 1, max: 5 }), null)
 assert.equal(shiftSelection(sel, 'start', 1, range, { min: 5, max: 9 }), null)
+// dates -> slider -> dates must give back the same days, for short and long ranges
+const { createSliderValues } = await r('create-slider-values.ts')
+const { deriveSelectionFromLayout } = await r('derive-selection-from-layout.ts')
+const plus = days => new Date(2026, 0, 1 + days) // calendar days, safe across DST
+for (const rangeDays of [1, 2, 5, 14, 20, 31, 91, 183, 365]) {
+  const window = { from: plus(0), to: plus(rangeDays - 1) }
+  for (let days = 1; days <= Math.min(rangeDays, 12); days++) {
+    for (const offset of [0, Math.floor((rangeDays - days) / 2), rangeDays - days]) {
+      const picked = { from: plus(offset), to: plus(offset + days - 1) }
+      const back = deriveSelectionFromLayout(createSliderValues(window, picked), window)
+      const label = `${rangeDays}-day range, ${days} days at offset ${offset}`
+      assert.equal(back.from.getTime(), picked.from.getTime(), label)
+      assert.equal(back.to.getTime(), picked.to.getTime(), label)
+    }
+  }
+}
 await server.close()
 console.log('all checks passed')

@@ -8,14 +8,14 @@ import dts from 'vite-plugin-dts'
 
 const BasePath = 'src/package/rangeflow'
 
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'))
+
+const dependencies = [
+  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.peerDependencies ?? {})
+]
+
 const isExternal = (id: string) => {
-  const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'))
-
-  const dependencies = new Set<string>([
-    ...Object.keys(pkg.dependencies ?? {}),
-    ...Object.keys(pkg.peerDependencies ?? {})
-  ])
-
   for (const dependency of dependencies) {
     if (id === dependency || id.startsWith(`${dependency}/`)) {
       return true

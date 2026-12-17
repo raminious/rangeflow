@@ -1,12 +1,9 @@
 import dayjs from 'dayjs'
 
-import { SLIDER_THUMB_MIN_SIZE } from '../constants/slider'
 import type { DateRange } from '../types'
 import { clamp } from './clamp'
-import { interpolate } from './interpolate'
+import { getDayScale } from './get-day-scale'
 import { normalizeDateRange } from './normalize-date-range'
-
-const toVisual = interpolate([1, 100], [SLIDER_THUMB_MIN_SIZE, 100])
 
 export function createSliderValues(
   range: DateRange,
@@ -29,22 +26,16 @@ export function createSliderValues(
     safeTo = safeFrom
   }
 
-  const pastDays = Math.max(Math.min(safeFrom.diff(rangeStart, 'day'), daysInRange - 1), 0)
-  const selectedDays = Math.max(Math.min(safeTo.diff(safeFrom, 'day') + 1, daysInRange), 1)
+  const selectedDays = clamp(safeTo.diff(safeFrom, 'day') + 1, 1, daysInRange)
+  const pastDays = clamp(safeFrom.diff(rangeStart, 'day'), 0, daysInRange - selectedDays)
+  const { extra, perDay } = getDayScale(daysInRange)
 
-  const rawSize = (selectedDays * 100) / daysInRange
-  const rawLeft = (pastDays * 100) / daysInRange
-
-  const size = Math.max(toVisual(rawSize), SLIDER_THUMB_MIN_SIZE)
-  const inflation = size - rawSize
-
-  // Visual right stays raw (inflation is absorbed entirely by the left spacer).
-  const left = clamp(rawLeft - inflation, 0, Math.max(100 - size, 0))
-  const right = Math.max(100 - left - size, 0)
+  const size = extra + selectedDays * perDay
+  const left = pastDays * perDay
 
   return {
     size,
     left,
-    right
+    right: Math.max(100 - left - size, 0)
   }
 }

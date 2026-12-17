@@ -1,6 +1,6 @@
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 
-import { DefaultRangesList } from '../constants/date-ranges'
+import { getDefaultRanges } from '../constants/date-ranges'
 import type { RangeFlowProps } from '../types'
 import { createSliderValues } from '../utils/create-slider-values'
 import { useContextApi } from './hooks/use-context-api'
@@ -19,7 +19,7 @@ export function ContextProvider({
   disabled,
   duration,
   calendar = true,
-  ranges = DefaultRangesList,
+  ranges,
   CalendarProps,
   Slots,
   api,
@@ -27,15 +27,16 @@ export function ContextProvider({
 }: Props) {
   const contextEvents = useContextEvents({ onChange })
   const contextSlots = useContextSlots(Slots)
+  const [defaultRanges] = useState(getDefaultRanges)
+  const rangeList = ranges ?? defaultRanges
 
   const [store] = useState(() =>
     createRangeFlowStore({
-      ranges,
+      ranges: rangeList,
       disabled,
       duration,
       calendar,
       range: defaultRange,
-      default_range: defaultRange,
       selected_date: defaultSelected,
       slider: createSliderValues(defaultRange, defaultSelected),
       CalendarProps
@@ -44,6 +45,11 @@ export function ContextProvider({
 
   // create context api
   useContextApi(store, api)
+
+  // defaultRange/defaultSelected only seed the store; these props stay live.
+  useEffect(() => {
+    store.setState({ ranges: rangeList, disabled, duration, calendar, CalendarProps })
+  }, [store, rangeList, disabled, duration, calendar, CalendarProps])
 
   const contextValue = useMemo(
     () => ({

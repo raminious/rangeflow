@@ -44,7 +44,8 @@
     "build:lib": "vite build --config vite.lib.config.ts",
     "prepublishOnly": "yarn build:lib",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node test/slider-math.check.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

@@ -64,7 +64,7 @@ export function SliderTrack() {
   return (
     <div className="flex items-center select-none">
       {canMoveBackward ? (
-        <RangeStepButton onClick={handleMoveBackward}>
+        <RangeStepButton label="Show earlier dates" onClick={handleMoveBackward}>
           <DoubleChevronLeftIcon />
         </RangeStepButton>
       ) : null}
@@ -75,7 +75,7 @@ export function SliderTrack() {
       </div>
 
       {canMoveForward ? (
-        <RangeStepButton onClick={handleMoveForward}>
+        <RangeStepButton label="Show later dates" onClick={handleMoveForward}>
           <DoubleChevronRightIcon />
         </RangeStepButton>
       ) : null}

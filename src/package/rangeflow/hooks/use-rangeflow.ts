@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 import type { RangeFlowStore } from '../context/root'
 import type { DateRange, RangeFlowApi } from '../types'
@@ -31,11 +31,9 @@ export function useRangeFlow(): RangeFlowApi {
     applySliderValues(store, createSliderValues(store.getState().range, dates))
   }, [])
 
-  return {
-    __internal: {
-      store: storeRef
-    },
-    updateRange,
-    updateSelectedDates
-  }
+  // Same object every render, so passing it to `api` or effect deps causes no re-runs.
+  return useMemo(
+    () => ({ __internal: { store: storeRef }, updateRange, updateSelectedDates }),
+    [updateRange, updateSelectedDates]
+  )
 }

@@ -71,20 +71,20 @@
  *   --rangeflow-foreground  opposite of surface for text derivation (default: black / white in dark)
  *   --rangeflow-on-accent   text color rendered on top of the solid accent (default: white / dark in dark)
  *
- * All other tokens are derived via color-mix(). Override any of them
- * individually if you need finer control.
+ * The inputs default on :root (lowest priority), so a value set on any
+ * parent wins. All other tokens are derived via color-mix() on the picker
+ * itself; to override one of those, set it on .rangeflow-date-picker.
  */
 
 @layer theme {
-  .rangeflow-date-picker,
-  .rangeflow-date-picker-portal {
+  :where(:root) {
     --rangeflow-accent: #16433C;
     --rangeflow-surface: #ffffff;
     --rangeflow-foreground: #0a0f0c;
-    
-    /* Auto: white on dark accents, black on light accents. Override with any color. */
-    --rangeflow-on-accent: oklch(from var(--rangeflow-accent) clamp(0, (0.62 - l) * 100, 1) 0 0);
+  }
 
+  /* The calendar popover lives inside the picker and inherits these. */
+  .rangeflow-date-picker {
     --rangeflow-bg: var(--rangeflow-surface);
 
     --rangeflow-border: color-mix(in oklab, var(--rangeflow-accent) 22%, var(--rangeflow-surface));
@@ -103,7 +103,11 @@
 
     --rangeflow-accent-solid: var(--rangeflow-accent);
     --rangeflow-accent-solid-hover: color-mix(in oklab, var(--rangeflow-accent), var(--rangeflow-foreground) 12%);
-    --rangeflow-accent-contrast: var(--rangeflow-on-accent);
+    /* --rangeflow-on-accent is an optional input; by default it is white on dark accents, black on light ones. */
+    --rangeflow-accent-contrast: var(
+      --rangeflow-on-accent,
+      oklch(from var(--rangeflow-accent) clamp(0, (0.62 - l) * 100, 1) 0 0)
+    );
     --rangeflow-accent-text: color-mix(in oklab, var(--rangeflow-accent) 55%, var(--rangeflow-foreground));
 
     --rangeflow-ring: var(--rangeflow-accent);
@@ -116,11 +120,7 @@
   .rangeflow-date-picker.dark,
   .rangeflow-date-picker[data-theme='dark'],
   .dark .rangeflow-date-picker,
-  [data-theme='dark'] .rangeflow-date-picker,
-  .rangeflow-date-picker-portal.dark,
-  .rangeflow-date-picker-portal[data-theme='dark'],
-  .dark .rangeflow-date-picker-portal,
-  [data-theme='dark'] .rangeflow-date-picker-portal {
+  [data-theme='dark'] .rangeflow-date-picker {
     --rangeflow-surface: #0a0f0c;
     --rangeflow-foreground: #ffffff;
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 
 import { useRangeFlowEvents } from './use-rangeflow-events'
 import { useRangeFlowStoreApi } from './use-rangeflow-store-api'
@@ -7,7 +7,8 @@ export function useEmitDateChange() {
   const store = useRangeFlowStoreApi()
   const { onChange } = useRangeFlowEvents()
 
-  useEffect(() => {
+  // Layout effect: subscribes before the slider's mount effect adjusts the starting dates, so that change is reported too.
+  useLayoutEffect(() => {
     return store.subscribe((state, prev) => {
       const next = state.selected_date
       const last = prev.selected_date
