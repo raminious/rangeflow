@@ -55,7 +55,7 @@ export default [
         typescript: {}
       },
       tailwindcss: {
-        config: path.join(__dirname, 'src/package/rangeflow/styles.css')
+        cssConfigPath: path.join(__dirname, 'src/package/rangeflow/styles.css')
       }
     },
     rules: {
