@@ -183,8 +183,7 @@
   }
 }
 
-.rangeflow-popover[data-state='open'] {
-  transform-origin: var(--radix-popover-content-transform-origin);
+.rangeflow-popover:popover-open {
   animation: rangeflow-popover-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 

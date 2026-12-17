@@ -5,7 +5,7 @@ import { useRangeFlowStore } from '../../hooks/use-rangeflow-store'
 import { useUpdateSelectedDate } from '../../hooks/use-update-selected-date'
 import { createSliderValues } from '../../utils/create-slider-values'
 import { Calendar } from '../Calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '../Popover'
+import { Popover } from '../Popover'
 
 interface Props {
   children: ReactNode
@@ -60,46 +60,37 @@ export function CalendarPopover({ children }: Props) {
   }
 
   return (
-    <Popover
-      onOpenChange={isOpen => {
-        if (isOpen === false) {
-          sync()
-        }
-      }}
-    >
-      <PopoverTrigger className="cursor-pointer">{children}</PopoverTrigger>
-      <PopoverContent align="start" sideOffset={10}>
-        <Calendar
-          defaultMonth={dayjs(date.from).isValid() ? date.from : undefined}
-          numberOfMonths={2}
-          showOutsideDays={false}
-          {...CalendarProps}
-          disabled={disabled}
-          max={duration?.max}
-          min={duration?.min}
-          mode="range"
-          selected={date}
-          onSelect={nextDate => {
-            if (!nextDate?.from || !nextDate?.to) {
-              return
+    <Popover sideOffset={10} trigger={children} onClose={sync}>
+      <Calendar
+        defaultMonth={dayjs(date.from).isValid() ? date.from : undefined}
+        numberOfMonths={2}
+        showOutsideDays={false}
+        {...CalendarProps}
+        disabled={disabled}
+        max={duration?.max}
+        min={duration?.min}
+        mode="range"
+        selected={date}
+        onSelect={nextDate => {
+          if (!nextDate?.from || !nextDate?.to) {
+            return
+          }
+
+          const from = dayjs(nextDate.from).startOf('day')
+          const to = dayjs(nextDate.to).startOf('day')
+
+          if (!from.isValid() || !to.isValid()) {
+            return
+          }
+
+          update({
+            selected_date: {
+              from: from.toDate(),
+              to: to.toDate()
             }
-
-            const from = dayjs(nextDate.from).startOf('day')
-            const to = dayjs(nextDate.to).startOf('day')
-
-            if (!from.isValid() || !to.isValid()) {
-              return
-            }
-
-            update({
-              selected_date: {
-                from: from.toDate(),
-                to: to.toDate()
-              }
-            })
-          }}
-        />
-      </PopoverContent>
+          })
+        }}
+      />
     </Popover>
   )
 }

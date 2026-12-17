@@ -497,7 +497,7 @@ Use these class names to style parts of the picker without touching the tokens.
 | Class                        | Element                                  |
 | ---------------------------- | ---------------------------------------- |
 | `.rangeflow-date-picker`     | Root of the picker.                      |
-| `.rangeflow-date-picker-portal` | Root of any portalled part (popovers). |
+| `.rangeflow-date-picker-portal` | Root of the calendar popover (rendered in the browser's top layer). |
 | `.rangeflow-root`            | Outer wrapper.                           |
 | `.rangeflow-header`          | Top bar holding the date and tabs.       |
 | `.rangeflow-body`            | Bottom area with the slider.             |
@@ -528,7 +528,7 @@ Measured with `yarn build:lib` (v2):
 
 | What is shipped inside RangeFlow's own `dist` | Minified | Gzip |
 | --------------------------------------------- | -------- | ---- |
-| `dist/index.js`                               | 32 KB    | 9 KB |
+| `dist/index.js`                               | 33 KB    | 9 KB |
 | `dist/style.css`                              | 32 KB    | 5 KB |
 
 The published package **does not bundle its dependencies**. They are listed as `external` in [vite.lib.config.ts](vite.lib.config.ts) and tree-shaken by your app's bundler.
@@ -537,19 +537,19 @@ The end cost of `import { RangeFlow } from 'rangeflow'`, measured by bundling Ra
 
 | Shipped to the browser (React externalized)  | Minified   | Gzip       |
 | --------------------------------------------- | ---------- | ---------- |
-| JS (RangeFlow + transitive deps)              | 214 KB     | 58 KB      |
+| JS (RangeFlow + transitive deps)              | 138 KB     | 35 KB      |
 | CSS                                           | 32 KB      | 5 KB       |
-| **Total**                                     | **246 KB** | **~63 KB** |
+| **Total**                                     | **170 KB** | **~40 KB** |
 
-v2 replaced `@dnd-kit/*` and `react-resizable-panels` with native pointer and keyboard handling. Measured the same way, v1 shipped 380 KB of JS (104 KB gzip), so v2 ships about 44% less JavaScript.
+v2 replaced `@dnd-kit/*` and `react-resizable-panels` with native pointer and keyboard handling, and `@radix-ui/react-popover` with the native HTML `popover` attribute. Measured the same way, v1 shipped 380 KB of JS (104 KB gzip), so v2 ships about 64% less JavaScript.
 
 > ℹ️ [Bundlephobia](https://bundlephobia.com/package/rangeflow) measures the package in isolation, which double-counts React and is pessimistic about tree-shaking, so it reports a higher number. The measurement above reflects what your users actually download.
 
-If your app already uses `react-day-picker`, `date-fns`, `dayjs`, or `@radix-ui/react-popover`, your bundler will dedupe them and the added cost will be even smaller.
+If your app already uses `react-day-picker`, `date-fns` or `dayjs`, your bundler will dedupe them and the added cost will be even smaller.
 
 ## Browser support
 
-RangeFlow uses modern CSS features such as `color-mix()` and the OKLCH color space. It works in all current versions of Chrome, Edge, Firefox, and Safari.
+RangeFlow uses modern CSS features such as `color-mix()` and the OKLCH color space. The calendar uses the native HTML `popover` attribute (Chrome and Edge 114+, Firefox 125+, Safari 17+). It works in all current versions of Chrome, Edge, Firefox, and Safari.
 
 ## License
 

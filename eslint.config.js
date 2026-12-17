@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import { fixupConfigRules } from '@eslint/compat'
 import { FlatCompat } from '@eslint/eslintrc'
 import js from '@eslint/js'
-import remotion from '@remotion/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 import prettier from 'eslint-plugin-prettier'
 import react from 'eslint-plugin-react'
@@ -39,7 +38,6 @@ export default [
     plugins: {
       react,
       prettier,
-      remotion,
       'react-refresh': reactRefresh,
       'simple-import-sort': simpleImportSort,
       tailwindcss,
