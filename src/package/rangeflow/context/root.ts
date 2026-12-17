@@ -1,16 +1,15 @@
-import { createContext, type RefObject } from 'react'
+import { createContext } from 'react'
 import type { DayPickerProps } from 'react-day-picker'
-import type { GroupImperativeHandle } from 'react-resizable-panels'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 
 import type { Bounds, DateDisabled, DateRange, RangeListItem, Slots } from '../types'
 
 type Updater = Partial<RangeFlowState> | ((state: RangeFlowState) => Partial<RangeFlowState>)
 
-export interface RangeFlowRefs {
-  slider: {
-    root: RefObject<GroupImperativeHandle | null>
-  }
+export interface SliderValues {
+  left: number
+  right: number
+  size: number
 }
 
 export interface RangeFlowState {
@@ -21,11 +20,7 @@ export interface RangeFlowState {
   disabled?: DateDisabled
   duration?: Bounds
   calendar?: boolean
-  slider: {
-    left: number
-    right: number
-    size: number
-  }
+  slider: SliderValues
   CalendarProps?: DayPickerProps
 }
 
@@ -49,7 +44,6 @@ export const createRangeFlowStore = (initialState: RangeFlowState): RangeFlowSto
 }
 
 interface RangeFlowContext {
-  refs: RangeFlowRefs
   store: RangeFlowStore
   events: RangeFlowEvents
   slots: Slots

@@ -1,9 +1,8 @@
 import dayjs from 'dayjs'
 import { type ReactNode } from 'react'
 
-import { SLIDER_LEFT_SPACER, SLIDER_RIGHT_SPACER, SLIDER_THUMB } from '../../constants/slider'
-import { useRangeFlowRefs } from '../../hooks/use-rangeflow-refs'
 import { useRangeFlowStore } from '../../hooks/use-rangeflow-store'
+import { useUpdateSelectedDate } from '../../hooks/use-update-selected-date'
 import { createSliderValues } from '../../utils/create-slider-values'
 import { Calendar } from '../Calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover'
@@ -20,9 +19,7 @@ export function CalendarPopover({ children }: Props) {
   const duration = useRangeFlowStore(state => state.duration)
   const CalendarProps = useRangeFlowStore(state => state.CalendarProps)
 
-  const {
-    slider: { root: rootRef }
-  } = useRangeFlowRefs()
+  const updateSelectedDate = useUpdateSelectedDate()
 
   const extendRange = () => {
     const rangeFromDate = dayjs(range.from)
@@ -57,15 +54,9 @@ export function CalendarPopover({ children }: Props) {
 
   const sync = () => {
     const range = extendRange()
-    const { size, left, right } = createSliderValues(range, date)
-
-    rootRef.current?.setLayout({
-      [SLIDER_LEFT_SPACER]: left,
-      [SLIDER_THUMB]: size,
-      [SLIDER_RIGHT_SPACER]: right
-    })
 
     update({ range })
+    updateSelectedDate(createSliderValues(range, date))
   }
 
   return (

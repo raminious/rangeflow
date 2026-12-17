@@ -10,6 +10,7 @@ lerna-debug.log*
 .yarn
 node_modules
 dist
+dist-demo
 dist-ssr
 *.local
 

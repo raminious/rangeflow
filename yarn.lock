@@ -187,76 +187,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@dnd-kit/abstract@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@dnd-kit/abstract@npm:0.5.0"
-  dependencies:
-    "@dnd-kit/geometry": "npm:^0.5.0"
-    "@dnd-kit/state": "npm:^0.5.0"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/f4aed8793b3a41ad03fd5ba0d55b72e49b4b693d25baa6836baf4452ef1fa7333d5192b4c176343259c59e16b0f5e8d5e7faefb3299ea01e00bd681ebfd6e984
-  languageName: node
-  linkType: hard
-
-"@dnd-kit/collision@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@dnd-kit/collision@npm:0.5.0"
-  dependencies:
-    "@dnd-kit/abstract": "npm:^0.5.0"
-    "@dnd-kit/geometry": "npm:^0.5.0"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/7dcf95e2b59d463eb1f0a1b750ef974efe4d442cce6bc4ef01be89941348c555ee406d2ce42589366ebce7acbe342431f5ea0a4b498b0251b7e094ff8b790147
-  languageName: node
-  linkType: hard
-
-"@dnd-kit/dom@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@dnd-kit/dom@npm:0.5.0"
-  dependencies:
-    "@dnd-kit/abstract": "npm:^0.5.0"
-    "@dnd-kit/collision": "npm:^0.5.0"
-    "@dnd-kit/geometry": "npm:^0.5.0"
-    "@dnd-kit/state": "npm:^0.5.0"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/a7084eb8ae9f4132c7b401e79b4482b2b85707f960df92043c3d3252d6f36eaaae2ed72157f46ee8fa7f340725621dfeb6cf268df82538dbf6130228b3a15444
-  languageName: node
-  linkType: hard
-
-"@dnd-kit/geometry@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@dnd-kit/geometry@npm:0.5.0"
-  dependencies:
-    "@dnd-kit/state": "npm:^0.5.0"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/8e9cba984511dd5a764a73df2246daf56bc665a8759dbf09085868cc10bef2267e7d2cd0b094f1cc5a883ce09cfb26800654d95d45f6f5e2e4a139f47874e006
-  languageName: node
-  linkType: hard
-
-"@dnd-kit/react@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@dnd-kit/react@npm:0.5.0"
-  dependencies:
-    "@dnd-kit/abstract": "npm:^0.5.0"
-    "@dnd-kit/dom": "npm:^0.5.0"
-    "@dnd-kit/state": "npm:^0.5.0"
-    tslib: "npm:^2.6.2"
-  peerDependencies:
-    react: ^18.0.0 || ^19.0.0
-    react-dom: ^18.0.0 || ^19.0.0
-  checksum: 10c0/137049b92caa08b49729c0d6696e928ebd7be0a56d189f923d9d4ad097229478ef5cf4f61afebd8d6d903ac30312b05cd520dbc289dea6395d098bf13ddf1b8d
-  languageName: node
-  linkType: hard
-
-"@dnd-kit/state@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@dnd-kit/state@npm:0.5.0"
-  dependencies:
-    "@preact/signals-core": "npm:^1.10.0"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/d453f3ad0d3ca08e9e87e6ff61f74f743f94ef7197bd4f249da5f39e7deed6d576f70127ba62d9328d4129ff89bd90f6e91cea6d633343e36426e75437347da0
-  languageName: node
-  linkType: hard
-
 "@emnapi/core@npm:1.10.0":
   version: 1.10.0
   resolution: "@emnapi/core@npm:1.10.0"
@@ -645,13 +575,6 @@ __metadata:
   version: 0.3.6
   resolution: "@pkgr/core@npm:0.3.6"
   checksum: 10c0/153f0f4563f505faeba13c733efa0e05e467ce1c6b941055a5fd3b4560da60fbf1dff4b11da0075f034ddda11f2842b90395f60895dde5825875b616edccc11c
-  languageName: node
-  linkType: hard
-
-"@preact/signals-core@npm:^1.10.0":
-  version: 1.14.1
-  resolution: "@preact/signals-core@npm:1.14.1"
-  checksum: 10c0/bf33583f836c5aeb6ac81e7b30a2bcce26be747d02b92be4c0dcd448f0a30034b7b7768c6e8c5487980280a0590fa386acd72798f52d5d9004dd20e0c8cf94ef
   languageName: node
   linkType: hard
 
@@ -4292,11 +4215,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "rangeflow@workspace:."
   dependencies:
-    "@dnd-kit/abstract": "npm:^0.5.0"
-    "@dnd-kit/dom": "npm:^0.5.0"
-    "@dnd-kit/geometry": "npm:^0.5.0"
-    "@dnd-kit/react": "npm:^0.5.0"
-    "@dnd-kit/state": "npm:^0.5.0"
     "@eslint/compat": "npm:^2.1.0"
     "@eslint/eslintrc": "npm:^3.3.5"
     "@eslint/js": "npm:^10.0.1"
@@ -4326,7 +4244,6 @@ __metadata:
     react: "npm:^19.2.7"
     react-day-picker: "npm:^10.0.1"
     react-dom: "npm:^19.2.7"
-    react-resizable-panels: "npm:^4.11.2"
     tailwindcss: "npm:^4.3.1"
     typescript: "npm:~6.0.3"
     typescript-eslint: "npm:^8.61.0"
@@ -4405,16 +4322,6 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 10c0/b5f3315bead75e72853f492c0b51ba8fb4fa09a4534d7fc42d6fcd59ca3e047cf213279ffc1e35b337e314ef5a04cb2b12544c85e0078802271731c27c09e5aa
-  languageName: node
-  linkType: hard
-
-"react-resizable-panels@npm:^4.11.2":
-  version: 4.11.2
-  resolution: "react-resizable-panels@npm:4.11.2"
-  peerDependencies:
-    react: ^18.0.0 || ^19.0.0
-    react-dom: ^18.0.0 || ^19.0.0
-  checksum: 10c0/524b60cc40445980e3a9693cf1c6acc23491d57379bee4ccfef7dbb14ac757015a42eb932ad5fdcc9efb507bdb504a358cc79a414ce9ad3de6da8661768873e9
   languageName: node
   linkType: hard
 
@@ -5005,7 +4912,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.4.0, tslib@npm:^2.6.2, tslib@npm:^2.8.1":
+"tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.4.0, tslib@npm:^2.8.1":
   version: 2.8.1
   resolution: "tslib@npm:2.8.1"
   checksum: 10c0/9c4759110a19c53f992d9aae23aac5ced636e99887b51b9e61def52611732872ff7668757d4e4c61f19691e36f4da981cd9485e869b4a7408d689f6bf1f14e62

@@ -25,7 +25,7 @@ const compat = new FlatCompat({
 
 export default [
   {
-    ignores: ['**/dist', '**/.eslintrc.cjs']
+    ignores: ['**/dist', '**/dist-demo', '**/.eslintrc.cjs']
   },
   ...fixupConfigRules(
     compat.extends(

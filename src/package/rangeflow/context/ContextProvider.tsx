@@ -5,7 +5,6 @@ import type { RangeFlowProps } from '../types'
 import { createSliderValues } from '../utils/create-slider-values'
 import { useContextApi } from './hooks/use-context-api'
 import { useContextEvents } from './hooks/use-context-events'
-import { useContextRefs } from './hooks/use-context-refs'
 import { useContextSlots } from './hooks/use-context-slots'
 import { createRangeFlowStore, RangeFlowContext } from './root'
 
@@ -26,7 +25,6 @@ export function ContextProvider({
   api,
   onChange
 }: Props) {
-  const contextRefs = useContextRefs()
   const contextEvents = useContextEvents({ onChange })
   const contextSlots = useContextSlots(Slots)
 
@@ -45,16 +43,15 @@ export function ContextProvider({
   )
 
   // create context api
-  useContextApi(store, contextRefs, api)
+  useContextApi(store, api)
 
   const contextValue = useMemo(
     () => ({
       store,
       events: contextEvents,
-      refs: contextRefs,
       slots: contextSlots
     }),
-    [store, contextEvents, contextRefs, contextSlots]
+    [store, contextEvents, contextSlots]
   )
 
   return <RangeFlowContext.Provider value={contextValue}>{children}</RangeFlowContext.Provider>

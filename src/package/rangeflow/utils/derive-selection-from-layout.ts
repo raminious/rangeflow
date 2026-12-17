@@ -1,11 +1,5 @@
-import type { Layout } from 'react-resizable-panels'
-
-import {
-  SLIDER_LEFT_SPACER,
-  SLIDER_RIGHT_SPACER,
-  SLIDER_THUMB,
-  SLIDER_THUMB_MIN_SIZE
-} from '../constants/slider'
+import { SLIDER_THUMB_MIN_SIZE } from '../constants/slider'
+import type { SliderValues } from '../context/root'
 import type { DateRange } from '../types'
 import { clamp } from './clamp'
 import { interpolate } from './interpolate'
@@ -16,11 +10,7 @@ const fromVisual = interpolate([SLIDER_THUMB_MIN_SIZE, 100], [1, 100])
 
 // Inverse of createSliderValues: given a slider layout and the active range,
 // compute the slider percentages and the calendar-day selection they imply.
-export function deriveSelectionFromLayout(layout: Layout, range: DateRange) {
-  const size = layout[SLIDER_THUMB]
-  const left = layout[SLIDER_LEFT_SPACER]
-  const right = layout[SLIDER_RIGHT_SPACER]
-
+export function deriveSelectionFromLayout({ size, left, right }: SliderValues, range: DateRange) {
   const { start, end } = normalizeDateRange(range)
   // normalizeDateRange guarantees valid dates, so the diff is always finite.
   const daysInRange = Math.max(end.diff(start, 'day') + 1, 1)

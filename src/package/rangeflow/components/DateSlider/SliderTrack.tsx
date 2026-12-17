@@ -1,9 +1,7 @@
 import dayjs from 'dayjs'
 import { useMemo } from 'react'
 
-import { SLIDER_LEFT_SPACER, SLIDER_RIGHT_SPACER, SLIDER_THUMB } from '../../constants/slider'
 import { useDaysInRange } from '../../hooks/use-days-in-range'
-import { useRangeFlowRefs } from '../../hooks/use-rangeflow-refs'
 import { useRangeFlowStore } from '../../hooks/use-rangeflow-store'
 import { DoubleChevronLeftIcon } from '../../icons/DoubleChevronLeftIcon'
 import { DoubleChevronRightIcon } from '../../icons/DoubleChevronRightIcon'
@@ -12,17 +10,10 @@ import { DateTickers } from './DateTickers'
 import { RangeStepButton } from './RangeStepButton'
 import { Slider } from './Slider'
 
-interface Props {
-  onHandleRef: (el: HTMLDivElement | null) => void
-}
-
-export function SliderTrack({ onHandleRef }: Props) {
+export function SliderTrack() {
   const update = useRangeFlowStore(state => state.update)
   const range = useRangeFlowStore(state => state.range)
   const daysInRange = useDaysInRange(range)
-  const {
-    slider: { root: rootRef }
-  } = useRangeFlowRefs()
 
   const disabledBefore = useRangeFlowStore(state => state.disabled?.before)
   const disabledAfter = useRangeFlowStore(state => state.disabled?.after)
@@ -37,14 +28,6 @@ export function SliderTrack({ onHandleRef }: Props) {
     [range.to, disabledAfter]
   )
 
-  const updateSlider = ({ left, right, size }: { left: number; right: number; size: number }) => {
-    rootRef.current?.setLayout({
-      [SLIDER_LEFT_SPACER]: left,
-      [SLIDER_THUMB]: size,
-      [SLIDER_RIGHT_SPACER]: right
-    })
-  }
-
   const handleMoveBackward = () => {
     update(state => {
       const next = dayjs(state.range.from).subtract(daysInRange / 2, 'day')
@@ -57,13 +40,9 @@ export function SliderTrack({ onHandleRef }: Props) {
         to: state.range.to
       }
 
-      const slider = createSliderValues(nextRange, state.selected_date)
-
-      updateSlider(slider)
-
       return {
         range: nextRange,
-        slider
+        slider: createSliderValues(nextRange, state.selected_date)
       }
     })
   }
@@ -78,11 +57,7 @@ export function SliderTrack({ onHandleRef }: Props) {
             ? dayjs(disabledAfter).toDate()
             : next.toDate()
       }
-      const slider = createSliderValues(newRange, state.selected_date)
-
-      updateSlider(slider)
-
-      return { range: newRange, slider }
+      return { range: newRange, slider: createSliderValues(newRange, state.selected_date) }
     })
   }
 
@@ -95,7 +70,7 @@ export function SliderTrack({ onHandleRef }: Props) {
       ) : null}
 
       <div className="relative flex-1 px-2">
-        <Slider onHandleRef={onHandleRef} />
+        <Slider />
         <DateTickers />
       </div>
 

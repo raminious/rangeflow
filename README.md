@@ -486,6 +486,7 @@ const [range, setRange] = useState<DateRange>({
 
 - All buttons use real `<button>` elements.
 - The slider thumb responds to mouse, touch, and pointer drags.
+- The thumb and both of its edges are focusable sliders: arrow keys move the selection, or its start or end, by one day.
 - Focus rings use `--rangeflow-ring` and work on every interactive item.
 - The calendar is powered by `react-day-picker`, which handles keyboard nav.
 
@@ -523,26 +524,28 @@ If you are an AI tool generating code with RangeFlow, keep these facts in mind:
 
 ## Bundle size
 
-Measured with `yarn build:lib` (v1.0.*):
+Measured with `yarn build:lib` (v2):
 
 | What is shipped inside RangeFlow's own `dist` | Minified | Gzip |
 | --------------------------------------------- | -------- | ---- |
 | `dist/index.js`                               | 32 KB    | 9 KB |
-| `dist/style.css`                              | 31 KB    | 4 KB |
+| `dist/style.css`                              | 32 KB    | 5 KB |
 
 The published package **does not bundle its dependencies**. They are listed as `external` in [vite.lib.config.ts](vite.lib.config.ts) and tree-shaken by your app's bundler.
 
-In a real consumer app (Vite / Rollup / Webpack 5+), the end cost of `import { RangeFlow } from 'rangeflow'` is roughly:
+The end cost of `import { RangeFlow } from 'rangeflow'`, measured by bundling RangeFlow and all of its dependencies with Vite in production mode (minified, React external):
 
-| Shipped to the browser (React externalized)  | Minified | Gzip  |
-| --------------------------------------------- | -------- | ----- |
-| JS (RangeFlow + transitive deps)              | 291 KB   | 96 KB |
-| CSS                                           | 31 KB    | 4 KB  |
-| **Total**                                     | **322 KB** | **~100 KB** |
+| Shipped to the browser (React externalized)  | Minified   | Gzip       |
+| --------------------------------------------- | ---------- | ---------- |
+| JS (RangeFlow + transitive deps)              | 214 KB     | 58 KB      |
+| CSS                                           | 32 KB      | 5 KB       |
+| **Total**                                     | **246 KB** | **~63 KB** |
 
-> ℹ️ [Bundlephobia](https://bundlephobia.com/package/rangeflow) reports a higher number (~134 KB gzip). It measures the package in isolation, which double-counts React and is pessimistic about tree-shaking. The measurement above reflects what your users actually download.
+v2 replaced `@dnd-kit/*` and `react-resizable-panels` with native pointer and keyboard handling. Measured the same way, v1 shipped 380 KB of JS (104 KB gzip), so v2 ships about 44% less JavaScript.
 
-If your app already uses `react-day-picker`, `date-fns`, `dayjs`, `@dnd-kit/*`, or `@radix-ui/react-popover`, your bundler will dedupe them and the added cost will be even smaller.
+> ℹ️ [Bundlephobia](https://bundlephobia.com/package/rangeflow) measures the package in isolation, which double-counts React and is pessimistic about tree-shaking, so it reports a higher number. The measurement above reflects what your users actually download.
+
+If your app already uses `react-day-picker`, `date-fns`, `dayjs`, or `@radix-ui/react-popover`, your bundler will dedupe them and the added cost will be even smaller.
 
 ## Browser support
 

@@ -1,122 +1,141 @@
-import { KeyboardSensor, PointerSensor } from '@dnd-kit/dom'
-import { useDragDropMonitor, useDraggable } from '@dnd-kit/react'
 import { clsx } from 'clsx'
-import { startTransition, useRef } from 'react'
-import { Group, type Layout, Separator } from 'react-resizable-panels'
+import dayjs from 'dayjs'
+import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 
-import { useUpdateSelectedDate } from '@/package/rangeflow/hooks/use-update-selected-date'
-
-import { SLIDER_LEFT_SPACER, SLIDER_RIGHT_SPACER, SLIDER_THUMB } from '../../../constants/slider'
-import { useRangeFlowRefs } from '../../../hooks/use-rangeflow-refs'
-import { SliderLeftSpacer } from './SliderLeftSpacer'
-import { SliderRightSpacer } from './SliderRightSpacer'
+import type { SliderValues } from '../../../context/root'
+import { useApplySliderLayout } from '../../../hooks/use-apply-slider-layout'
+import { useRangeFlowStore } from '../../../hooks/use-rangeflow-store'
+import { useRangeFlowStoreApi } from '../../../hooks/use-rangeflow-store-api'
+import { useUpdateSelectedDate } from '../../../hooks/use-update-selected-date'
+import { createSliderValues } from '../../../utils/create-slider-values'
+import { getThumbBounds } from '../../../utils/get-thumb-bounds'
+import { type DragMode, nextSliderValues } from '../../../utils/next-slider-values'
+import { shiftSelection } from '../../../utils/shift-selection'
 import { SliderThumb } from './SliderThumb'
 
-interface Props {
-  onHandleRef: (el: HTMLDivElement | null) => void
+const KEY_STEPS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  ArrowRight: 1,
+  ArrowUp: 1
 }
 
-// When the thumb hits min/max, react-resizable-panels cascades the leftover
-// delta into the opposite spacer, which visually translates the thumb.
-// Detect this by checking whether a separator is actively being dragged while
-// the thumb size stays pinned, that combination can only be a cascade.
-const isResizeCascade = (group: HTMLElement | null, prev: Layout, next: Layout) => {
-  return (
-    !!group?.querySelector('[data-separator="active"]') && prev[SLIDER_THUMB] === next[SLIDER_THUMB]
-  )
-}
+const formatDate = (date: Date) => dayjs(date).format('MMM D, YYYY')
 
-export function Slider({ onHandleRef }: Props) {
+export function Slider() {
+  useApplySliderLayout()
+
+  const store = useRangeFlowStoreApi()
   const updateSelectedDate = useUpdateSelectedDate()
 
-  const {
-    slider: { root: rootRef }
-  } = useRangeFlowRefs()
+  const left = useRangeFlowStore(state => state.slider.left)
+  const right = useRangeFlowStore(state => state.slider.right)
+  const selected = useRangeFlowStore(state => state.selected_date)
 
-  const groupElementRef = useRef<HTMLDivElement | null>(null)
-  const layoutRef = useRef<Layout | null>(null)
-  const prevLayoutRef = useRef<Layout | null>(null)
+  const groupRef = useRef<HTMLDivElement | null>(null)
+  const dragRef = useRef<{ mode: DragMode; x: number; start: SliderValues } | null>(null)
+  const [activeMode, setActiveMode] = useState<DragMode | null>(null)
 
-  const separatorClassName = clsx(
-    'rangeflow-separator h-3/4 w-0.75 self-center rounded-full transition-[background-color,opacity] duration-150',
-    'bg-(--rangeflow-separator) hover:bg-(--rangeflow-separator-active) focus:outline-none',
-    'data-[separator=active]:bg-(--rangeflow-separator-active)',
-    'opacity-0 group-has-[[data-track-handle-container]:hover]:opacity-100',
-    'hover:opacity-100 data-[separator=active]:opacity-100 data-[separator=focus]:opacity-100'
-  )
-
-  const { ref } = useDraggable({
-    id: 'track-handle-draggable',
-    sensors: [
-      PointerSensor.configure({
-        preventActivation: e =>
-          !(e.target instanceof HTMLDivElement) || !e.target.dataset['trackHandle']
-      }),
-      KeyboardSensor
-    ]
-  })
-
-  useDragDropMonitor({
-    onDragStart: () => {
-      layoutRef.current = rootRef.current?.getLayout() ?? null
-    },
-    onDragMove: event => {
-      if (
-        !rootRef.current ||
-        !layoutRef.current ||
-        !groupElementRef.current ||
-        !groupElementRef.current.clientWidth
-      ) {
-        return
-      }
-
-      const deltaPercent = (event.operation.transform.x / groupElementRef.current.clientWidth) * 100
-      const layout = layoutRef.current
-
-      const spacer = layout[SLIDER_LEFT_SPACER] + layout[SLIDER_RIGHT_SPACER]
-      const nextLeft = Math.min(Math.max(layout[SLIDER_LEFT_SPACER] + deltaPercent, 0), spacer)
-
-      rootRef.current.setLayout({
-        ...layout,
-        [SLIDER_LEFT_SPACER]: nextLeft,
-        [SLIDER_RIGHT_SPACER]: spacer - nextLeft
-      })
-    },
-    onDragEnd: () => {
-      layoutRef.current = null
+  const startDrag = (mode: DragMode) => (event: PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) {
+      return
     }
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = { mode, x: event.clientX, start: store.getState().slider }
+    setActiveMode(mode)
+  }
+
+  // Pointer capture retargets move/up events to the handle; they bubble here.
+  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    const width = groupRef.current?.clientWidth
+
+    if (!drag || !width) {
+      return
+    }
+
+    const { range, duration } = store.getState()
+    const delta = ((event.clientX - drag.x) / width) * 100
+
+    updateSelectedDate(
+      nextSliderValues(drag.start, drag.mode, delta, getThumbBounds(range, duration))
+    )
+  }
+
+  const endDrag = () => {
+    dragRef.current = null
+    setActiveMode(null)
+  }
+
+  const onKeyDown = (mode: DragMode) => (event: KeyboardEvent<HTMLElement>) => {
+    const step = KEY_STEPS[event.key]
+
+    // Leave modified arrows (browser/OS shortcuts) alone.
+    if (!step || event.metaKey || event.ctrlKey || event.altKey) {
+      return
+    }
+
+    event.preventDefault()
+
+    const { range, duration, selected_date, update } = store.getState()
+    const next = shiftSelection(selected_date, mode, step, range, duration)
+
+    if (next) {
+      update({ selected_date: next, slider: createSliderValues(range, next) })
+    }
+  }
+
+  const handleProps = (mode: 'start' | 'end') => ({
+    role: 'slider',
+    tabIndex: 0,
+    'aria-label': mode === 'start' ? 'Start date' : 'End date',
+    'aria-orientation': 'horizontal' as const,
+    'aria-valuemin': 0,
+    'aria-valuemax': 100,
+    'aria-valuenow': Math.round(mode === 'start' ? left : 100 - right),
+    'aria-valuetext': formatDate(mode === 'start' ? selected.from : selected.to),
+    'data-separator': activeMode === mode ? 'active' : undefined,
+    className: separatorClassName,
+    onPointerDown: startDrag(mode),
+    onKeyDown: onKeyDown(mode)
   })
 
   return (
-    <div
-      ref={ref}
-      className={clsx('absolute top-[50%] left-0 z-1 -translate-y-[50%]', 'h-7 w-full')}
-    >
-      <Group
-        className="group h-full w-full"
-        elementRef={groupElementRef}
-        groupRef={rootRef}
-        onLayoutChange={layout => {
-          const prev = prevLayoutRef.current
-
-          if (prev && isResizeCascade(groupElementRef.current, prev, layout)) {
-            rootRef.current?.setLayout(prev)
-            return
-          }
-
-          prevLayoutRef.current = layout
-
-          startTransition(() => {
-            updateSelectedDate(layout)
-          })
-        }}
+    <div className={clsx('absolute top-[50%] left-0 z-1 -translate-y-[50%]', 'h-7 w-full')}>
+      <div
+        ref={groupRef}
+        className="group flex h-full w-full overflow-hidden"
+        onPointerCancel={endDrag}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
       >
-        <SliderLeftSpacer />
-        <Separator className={separatorClassName} />
-        <SliderThumb onHandleRef={onHandleRef} />
-        <Separator className={separatorClassName} />
-        <SliderRightSpacer />
-      </Group>
+        <div style={{ flex: `${left} 1 0px` }} />
+        <div {...handleProps('start')} />
+        <SliderThumb
+          aria-valuenow={Math.round(left)}
+          aria-valuetext={`${formatDate(selected.from)} – ${formatDate(selected.to)}`}
+          onKeyDown={onKeyDown('move')}
+          onPointerDown={event => {
+            // Only the label is a drag handle (matches it inside slot content too).
+            if ((event.target as Element).closest('[data-track-handle]')) {
+              startDrag('move')(event)
+            }
+          }}
+        />
+        <div {...handleProps('end')} />
+        <div style={{ flex: `${right} 1 0px` }} />
+      </div>
     </div>
   )
 }
+
+const separatorClassName = clsx(
+  'rangeflow-separator relative h-3/4 w-0.75 shrink-0 cursor-ew-resize touch-none self-center rounded-full transition-[background-color,opacity] duration-150',
+  // Widen the hit area beyond the 3px visual bar; z-1 keeps it above the thumb's backdrop-blur layer.
+  'z-1 before:absolute before:-inset-x-1.5 before:inset-y-0',
+  'bg-(--rangeflow-separator) hover:bg-(--rangeflow-separator-active) focus:outline-none',
+  'focus-visible:bg-(--rangeflow-separator-active) data-[separator=active]:bg-(--rangeflow-separator-active)',
+  'opacity-0 group-has-[[data-track-handle-container]:hover]:opacity-100',
+  'hover:opacity-100 focus-visible:opacity-100 data-[separator=active]:opacity-100'
+)

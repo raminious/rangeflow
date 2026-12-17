@@ -52,7 +52,7 @@ export const DateLabelsTrack = memo(() => {
 
       return start.add(totalMs * ratio, 'ms').format(format)
     })
-  }, [range.from, range.to, daysInRange])
+  }, [range, daysInRange])
 
   if (DateLabelsTrackSlot) {
     return createElement(DateLabelsTrackSlot)

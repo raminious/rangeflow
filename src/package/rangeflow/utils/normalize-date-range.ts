@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+
 import type { DateRange } from '../types'
 
 export function normalizeDateRange(range: DateRange) {

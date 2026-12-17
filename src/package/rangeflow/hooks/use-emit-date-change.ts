@@ -9,7 +9,11 @@ export function useEmitDateChange() {
 
   useEffect(() => {
     return store.subscribe((state, prev) => {
-      if (state.selected_date !== prev.selected_date) {
+      const next = state.selected_date
+      const last = prev.selected_date
+
+      // Dragging writes a new object on every pointer move; only emit real date changes.
+      if (next.from.getTime() !== last.from.getTime() || next.to.getTime() !== last.to.getTime()) {
         onChange(state.selected_date)
       }
     })
